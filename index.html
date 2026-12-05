@@ -324,6 +324,7 @@ h+='<div class="label" style="margin:10px 0 4px">Last 14 days</div><div class="m
 if(n!==me){
 h+='<div class="label" style="margin:14px 0 6px">Send a cheer</div><div class="chips">'+CHEERS.map(function(c,k){return '<button class="q" data-act="cheer" data-p="'+esc(n)+'" data-k="'+k+'">'+c+'</button>'}).join("")+'</div><div class="inl"><input id="cheer-in" type="text" maxlength="60" placeholder="Or write your own"><button class="btn" data-act="cheercustom" data-p="'+esc(n)+'">Send</button></div>';
 }
+if(n===me)h+='<p class="sub" style="margin-top:14px">To cheer someone, tap a teammate\u2019s name on Team.</p>';
 var cs=cheersFor(n).slice(0,5);
 if(cs.length)h+='<div class="label" style="margin:14px 0 4px">Cheers for '+(n===me?'you':esc(n))+'</div>'+cs.map(function(c){return '<div class="row"><div class="grow"><span class="nm">'+esc(c.name)+'</span> <span class="sub">'+esc(c.msg)+'</span></div></div>'}).join("");
 return h+'</div></div>';
@@ -332,6 +333,24 @@ function sendCheer(to,msg){
 msg=(msg||"").trim().slice(0,60);if(!me||!msg)return;
 var o={n:0,name:me,ch:"cheer",to:to,msg:msg,t:Date.now()};
 api("POST","/log",o).then(function(r){S.log[r.name]=o;render()}).catch(fail);toast("Cheer sent to "+to);
+}
+function ago(t){var m=Math.round((Date.now()-t)/6e4);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" hr ago":Math.round(m/1440)+" d ago"}
+function meCard(){
+if(!me||!S.people[me])return "";
+var mk=cur(),dd=dim(mk),day=new Date().getDate(),goal=DAILY*dd,tot=mtotal(mk,"steps",me),left=Math.max(0,goal-tot),dl=Math.max(1,dd-day+1),td=dv(today(),"steps",me);
+var pct=Math.round(tot/goal*100);
+var h='<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0">'+esc(me)+'</h2><span class="sub">'+fmt(tot)+' steps this month</span></div>';
+h+='<div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="big" style="font-size:44px">'+pct+'%</span><span class="sub">'+fmt(tot)+' of '+fmt(goal)+'</span></div>'+bar(tot/goal);
+h+='<div class="pstats" style="grid-template-columns:repeat(3,1fr);margin-top:12px"><div><b>'+fmt(left)+'</b><span>LEFT</span></div><div><b>'+fmt(Math.ceil(left/dl))+'</b><span>PER DAY TO FINISH</span></div><div><b>'+fmt(tot/Math.max(1,day))+'</b><span>YOUR AVERAGE DAY</span></div></div>';
+h+='<div class="label" style="margin:14px 0 4px">Today</div><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="big" style="font-size:30px">'+fmt(td)+'</span><span class="sub">/ '+fmt(DAILY)+' \u00b7 '+(td>=DAILY?"Done for today":fmt(DAILY-td)+" to go")+' \u00b7 \uD83D\uDD25 '+streak(me)+' day streak</span></div>'+bar(td/DAILY);
+var mine=Object.keys(S.log).map(function(k){var l=S.log[k];l.k=k;return l}).filter(function(l){return l.name===me&&l.ch!=="cheer"&&l.n>0}).sort(function(a,b){return b.t-a.t}).slice(0,6);
+h+='<div class="label" style="margin:14px 0 4px">Your recent adds</div>'+(mine.length?'<p class="sub" style="margin:0 0 4px">Tap Remove to fix a mistake.</p>'+mine.map(function(l){var c=S.chal[l.ch];var u=l.ch==="steps"?"steps":(c?c.unit:"");return '<div class="row"><div class="grow"><span class="nm">+'+fmt(l.n)+'</span> <span class="sub">'+esc(u)+' \u00b7 '+ago(l.t)+'</span></div><button class="link" data-act="rmlog" data-k="'+esc(l.k)+'">Remove</button></div>'}).join(""):'<p class="sub">Nothing yet. Add steps on Today.</p>');
+return h+'</div>';
+}
+function rmLog(k){
+var l=S.log[k];if(!l)return;var date=dstr(new Date(l.t)),id=l.ch;
+setDay(date,id,l.name,Math.max(0,dv(date,id,l.name)-l.n));delete S.log[k];render();
+api("PUT","/days/"+date+"/"+id+"/"+encodeURIComponent(l.name),{".sv":{"increment":-l.n}}).then(function(){return api("DELETE","/log/"+k)}).catch(fail);toast("Removed +"+fmt(l.n));
 }
 function rmPerson(n){
 delete S.people[n];ui.rmp=null;var ps=[api("DELETE","/people/"+encodeURIComponent(n))];
@@ -377,8 +396,8 @@ h+='<div style="display:flex;justify-content:space-between;align-items:baseline"
 +(ui.last&&ui.last.id===c.id?'<div style="text-align:right"><button class="link" data-act="undo">Undo +'+fmt(ui.last.n)+'</button></div>':'')
 +'<div style="text-align:right"><button class="link" data-act="leave" data-ch="'+c.id+'" style="color:var(--muted);font-weight:500">Leave challenge</button></div></div>';
 });
-if(me){var mc=cheersFor(me).filter(function(c){return Date.now()-c.t<3*864e5}).slice(0,3);
-if(mc.length)h+='<div class="card"><h2>Cheers for you</h2>'+mc.map(function(c){return '<div class="row"><div class="grow"><span class="nm">'+esc(c.name)+'</span> <span class="sub">'+esc(c.msg)+'</span></div></div>'}).join("")+'</div>'}
+if(me){var seen=0;try{seen=+localStorage.getItem("dh_cheer_seen")||0}catch(x){}var mc=cheersFor(me).filter(function(c){return c.t>seen&&Date.now()-c.t<7*864e5}).slice(0,4);
+if(mc.length)h='<div class="card"><h2>Cheers for you</h2>'+mc.map(function(c){return '<div class="row"><div class="grow"><span class="nm">'+esc(c.name)+':</span> <span class="sub" style="color:var(--ink)">'+esc(c.msg)+'</span></div></div>'}).join("")+'<button class="btn full" style="margin-top:10px" data-act="gotit">Got it</button></div>'+h}
 el.innerHTML=h;
 }
 function board(c,mk){
@@ -401,6 +420,7 @@ if(logs.length){
 var all={};chalsFor(mk).forEach(function(c){all[c.id]=c});Object.keys(S.chal).forEach(function(id){all[id]=all[id]||{name:S.chal[id].name,unit:S.chal[id].unit}});
 h+='<div class="card"><h2>Latest</h2>'+logs.map(function(l){if(l.ch==="cheer")return '<div class="row"><div class="grow"><span class="nm">'+esc(l.name)+'</span> <span class="sub">cheered '+esc(l.to)+': '+esc(l.msg)+'</span></div><span class="sub">'+new Date(l.t).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</span></div>';var c=all[l.ch]||{unit:"steps"};return '<div class="row"><div class="grow"><span class="nm">'+esc(l.name)+'</span> <span class="sub">+'+fmt(l.n)+' '+esc(c.unit||"steps")+'</span></div><span class="sub">'+new Date(l.t).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</span></div>'}).join("")+'</div>';
 }
+if(Object.keys(S.people).length<2)h+='<div class="card"><h2>Just you so far</h2><p class="sub" style="margin:0">Invite friends from Settings. Once they join, tap a teammate\u2019s name here to cheer them on.</p></div>';
 if(ui.person)h+=personSheet(ui.person);
 $("#p-team").innerHTML=h;
 }
@@ -430,7 +450,7 @@ var pre=BASE+"/days/";
 h+='<div class="card"><h2>Auto-sync iPhone steps</h2><p class="sub" style="margin-top:0">Optional. Once set up, your iPhone sends your Health steps every night, so you never type them. It replaces today\u2019s total, it does not add to it. Takes about 5 minutes.</p><details data-k="sync"><summary class="link" style="cursor:pointer">Show the setup</summary><ol class="steps"><li>Open the <b>Shortcuts</b> app. Tap <b>+</b> (top right).</li><li>Tap <b>Add Action</b>, search <b>Find Health Samples</b>, tap it. Tap <b>Add Filter</b> twice: set <b>Type</b> to <b>Steps</b>, and <b>Start Date</b> to <b>is today</b>.</li><li>Add the action <b>Calculate Statistics</b>. Set it to <b>Sum</b>.</li><li>Add the action <b>Format Date</b>. Date is <b>Current Date</b>. Tap <b>Date Format</b>, choose <b>Custom</b>, type <b>yyyy-MM-dd</b>.</li><li>Add the action <b>Get Contents of URL</b>. Tap the URL box. Tap the button below to copy the first part, then paste it. Next tap the <b>Formatted Date</b> variable above the keyboard. Then type <b>/steps.json</b> at the end.</li><li>Tap <b>Show More</b> on that action. Set <b>Method</b> to <b>PATCH</b>. Set <b>Request Body</b> to <b>JSON</b>.</li><li>Tap <b>Add new field</b>, choose <b>Number</b>. For the key type your name exactly: <b>'+esc(me||"YourName")+'</b>. For the value tap the box and pick <b>Calculation Result</b> (or Sum).</li><li>Tap the play button once. Allow Health access and Allow sending. Then open the Today tab: your steps should match your Health app.</li><li>To make it automatic: Shortcuts, <b>Automation</b> tab, <b>+</b>, <b>Time of Day</b>, 9:30 PM, Daily, <b>Run Immediately</b>, then pick this shortcut.</li></ol><button class="btn ghost sm" data-act="copyurl">Copy first part of the address</button><p class="sub" style="font-size:12px;margin-top:8px">If the number is too high, your iPhone and Apple Watch may both be counting. In that case just use the buttons on Today.</p></details></div>';
 h+='<div class="card"><h2>How to</h2><details data-k="how"><summary class="link" style="cursor:pointer">Show how DailyHealth works</summary><ol class="steps"><li><b>Join:</b> on Today, type your name and tap Join. Your phone remembers you.</li><li><b>Log steps:</b> tap +500, +1,000, +2,500 or +5,000, or type your total under Set today\u2019s total. Made a mistake? Tap Undo.</li><li><b>Goal:</b> 10,000 steps a day. The ring fills as you go, and the days-left countdown is at the top.</li><li><b>Team:</b> see everyone\u2019s month so far, ranked.</li><li><b>Trends:</b> one line per month so you can compare them. Use the menus to switch person, challenge, running total or per day. Tap a legend name to hide a month.</li><li><b>Monthly challenges:</b> in Settings, tap Add a challenge, name it, set the unit and goal, and pick the month. Everyone taps Join on Today to take part.</li><li><b>Themes:</b> pick one above. Beach and Neon have music, so tap the note at the top to play or pause.</li><li><b>Friends:</b> tap Copy invite link and send it. Keep it private.</li><li><b>Home Screen:</b> in Safari tap Share, then Add to Home Screen.</li></ol></details></div>';
 var pn=Object.keys(S.people).sort();
-h+='<div class="card"><h2>People</h2><p class="sub" style="margin-top:0">Remove anyone who is no longer in the group. They disappear from Team and Trends.</p>'+(pn.length?pn.map(function(n){return '<div class="row"><div class="grow"><div class="nm">'+esc(n)+(n===me?' <span class="tag">you</span>':'')+'</div></div>'+(n===me?'':(ui.rmp===n?'<button class="btn sm" style="background:#FF5C6C" data-act="confirmrm" data-p="'+esc(n)+'">Remove?</button>':'<button class="link" data-act="rmp" data-p="'+esc(n)+'" style="color:var(--muted)">Remove</button>'))+'</div>'}).join(''):'<p class="sub">No one has joined yet.</p>')+'</div>';
+h+='<div class="card"><h2>People</h2><p class="sub" style="margin-top:0">Remove anyone who is no longer in the group. They disappear from Team and Trends.</p>'+(pn.length<2?'<p class="sub">You are the only one here. When friends join, they show up in this list with a Remove button.</p>':'')+(pn.length?pn.map(function(n){return '<div class="row"><div class="grow"><div class="nm">'+esc(n)+(n===me?' <span class="tag">you</span>':'')+'</div></div>'+(n===me?'':(ui.rmp===n?'<button class="btn sm" style="background:#FF5C6C" data-act="confirmrm" data-p="'+esc(n)+'">Remove?</button>':'<button class="link" data-act="rmp" data-p="'+esc(n)+'" style="color:var(--muted)">Remove</button>'))+'</div>'}).join(''):'<p class="sub">No one has joined yet.</p>')+'</div>';
 h+='<div class="card"><h2>You</h2><div class="row"><div class="grow"><div class="nm">'+esc(me||"Not set")+'</div></div><button class="link" data-act="switch">Switch name</button></div><h2 style="margin-top:14px">Invite friends</h2><p class="sub" style="margin-top:0">Share this private link. Anyone with it can join. Keep it to people you trust.</p><button class="btn full" data-act="copylink">Copy invite link</button></div>';
 $("#p-settings").innerHTML=h;
 }
@@ -478,7 +498,7 @@ function paneTrends(){
 var who=ui.who,ch=ui.ch,names=Object.keys(S.people).sort();
 if(who!=="__all"&&names.indexOf(who)<0)who=ui.who="__all";
 if(chNames().indexOf(ch)<0)ch=ui.ch="Steps";
-var h='<div class="label">Trends</div><div class="card"><div class="ctl">'
+var h=meCard()+'<div class="label">Trends</div><div class="card"><div class="ctl">'
 +'<select data-sel="who" aria-label="Person"><option value="__all"'+(who==="__all"?" selected":"")+'>Everyone</option>'+names.map(function(n){return '<option value="'+esc(n)+'"'+(who===n?" selected":"")+'>'+esc(n)+'</option>'}).join("")+'</select>'
 +'<select data-sel="ch" aria-label="Challenge">'+chNames().map(function(n){return '<option'+(ch===n?" selected":"")+'>'+esc(n)+'</option>'}).join("")+'</select>'
 +'<select data-sel="view" aria-label="View"><option value="cum"'+(ui.view==="cum"?" selected":"")+'>Running total</option><option value="day"'+(ui.view==="day"?" selected":"")+'>Per day</option></select></div>'
@@ -846,6 +866,8 @@ else if(act==="person"){ui.person=t.dataset.p;render()}
 else if(act==="closep"){if(e.target.closest(".sbox")&&!e.target.closest("button"))return;ui.person=null;render()}
 else if(act==="cheer")sendCheer(t.dataset.p,CHEERS[+t.dataset.k]);
 else if(act==="cheercustom"){var ci=$("#cheer-in");sendCheer(t.dataset.p,ci.value);ci.value=""}
+else if(act==="rmlog")rmLog(t.dataset.k);
+else if(act==="gotit"){try{localStorage.setItem("dh_cheer_seen",String(Date.now()))}catch(x){}render()}
 else if(act==="rmp"){ui.rmp=t.dataset.p;render()}
 else if(act==="confirmrm")rmPerson(t.dataset.p);
 else if(act==="switch"){me="";ls("dh_me",null);ui.tab="today";render()}
