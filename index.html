@@ -134,9 +134,9 @@ html.th-beach .bs-hair{animation:bshair 3.2s ease-in-out infinite alternate;tran
 @keyframes bshair{0%{transform:rotate(-2.5deg)}100%{transform:rotate(3deg)}}
 html.th-beach .bs-wave{animation:bswave 1.1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0% 100%}
 @keyframes bswave{0%{transform:rotate(-8deg)}100%{transform:rotate(10deg)}}
-html.th-pgh{--bg:#101C2B;--surface:rgba(14,26,40,.5);--ink:#F2F7FC;--muted:#A9BCD0;--line:rgba(190,215,240,.2);--accent:#FFC72C;--accent2:#7DB7FF;--accent-ink:#1A1400;--good:#FFC72C;color-scheme:dark}
+html.th-pgh{--bg:#101C2B;--surface:rgba(14,26,40,.36);--ink:#F2F7FC;--muted:#A9BCD0;--line:rgba(190,215,240,.2);--accent:#FFC72C;--accent2:#7DB7FF;--accent-ink:#1A1400;--good:#FFC72C;color-scheme:dark}
 html.th-pgh body{background:transparent}
-html.th-pgh .card{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}html.th-pgh .tabs{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html.th-pgh .card{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}html.th-pgh .tabs{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 html.th-pgh .tabs{background:rgba(12,22,34,.78)}
 html.th-pgh .wrap{text-shadow:0 1px 2px rgba(5,10,18,.8),0 0 10px rgba(5,10,18,.6)}
 html.th-pgh .row{background:rgba(10,18,30,.25)}
@@ -373,7 +373,7 @@ var h='<div class="card"><h2>Theme</h2><div class="themes">';
 h+='<button class="theme" data-act="theme" data-t="'+t[0]+'" aria-pressed="'+(theme===t[0])+'"><div class="sw" style="background:'+t[2]+'"></div><span>'+t[1]+'</span></button>';
 });
 h+='</div>'+((theme==="beach"||theme==="neon")?'<div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between"><span class="sub">'+(theme==="neon"?"Synthwave music":"Island reggae music")+'</span><button class="btn sm" data-act="music">'+(window.DHMusic&&DHMusic.on?"Pause":"Play")+'</button></div>':'')
-+(theme==="pgh"?'<p class="sub" style="margin:12px 0 0">Follows the live Pittsburgh weather and the season. '+esc($("#wx").textContent)+'</p>':'')+'</div>';
++(theme==="pgh"?'<p class="sub" style="margin:12px 0 0">Follows the live Pittsburgh weather and the season. '+esc($("#wx").textContent)+'</p><p class="sub" style="margin:8px 0 0;font-size:11px">Skyline photo: Dllu, <a href="https://commons.wikimedia.org/wiki/File:Pittsburgh_skyline_panorama_daytime.jpg" style="color:inherit">Wikimedia Commons</a>, CC BY-SA 4.0.</p>':'')+'</div>';
 h+='<div class="card"><h2>Challenges</h2><p class="sub" style="margin-top:0">Steps (10,000 a day) is always on. Tap Add a challenge, then pick the month it is for, like January 2027. It shows up on Today when that month starts.</p>';
 var ids=Object.keys(S.chal).sort(function(a,b){return S.chal[b].month.localeCompare(S.chal[a].month)||S.chal[a].name.localeCompare(S.chal[b].name)});
 ids.forEach(function(id){
@@ -591,6 +591,7 @@ else s+='<circle cx="300" cy="230" r="70" fill="#CFE0FF" opacity=".14"/><circle 
 }
 var nc=kind==="clear"?2:kind==="cloud"?5:kind==="snow"?5:kind==="fog"?3:7,cc=day?(kind==="rain"||kind==="storm"?"#6B7888":kind==="snow"?"#E4EAF0":"#FFFFFF"):(kind==="storm"?"#1A2236":"#33435F");
 for(i=0;i<nc;i++){var cx=rnd(-20,380),cy=rnd(60,340),sc=rnd(.7,1.5);s+='<g class="cl" style="animation-duration:'+rnd(60,140).toFixed(0)+'s;animation-delay:-'+rnd(0,100).toFixed(0)+'s" opacity="'+(kind==="clear"?".7":".92")+'"><g transform="translate('+cx.toFixed(0)+' '+cy.toFixed(0)+') scale('+sc.toFixed(2)+')" fill="'+cc+'"><ellipse cx="0" cy="0" rx="46" ry="14"/><ellipse cx="-22" cy="-9" rx="24" ry="14"/><ellipse cx="10" cy="-14" rx="28" ry="17"/><ellipse cx="34" cy="-4" rx="20" ry="11"/></g></g>'}
+s+='</svg>';return s;
 s+='<path d="M0 600 Q70 548 150 585 T290 570 T400 590 L400 720 L0 720Z" fill="'+hill[1]+'" opacity="'+(day?".9":".55")+'"/><path d="M0 625 Q90 585 190 618 T400 604 L400 720 L0 720Z" fill="'+hill[0]+'" opacity="'+(day?".95":".6")+'"/>';
 for(i=0;i<22;i++){var tx=rnd(0,400),ty=rnd(596,640);if(season==="winter")s+='<path d="M'+tx.toFixed(0)+' '+(ty+14).toFixed(0)+'l0 -12" stroke="'+(day?"#6B5B4E":"#1B2230")+'" stroke-width="1.6"/>';else s+='<circle cx="'+tx.toFixed(0)+'" cy="'+ty.toFixed(0)+'" r="'+rnd(5,9).toFixed(1)+'" fill="'+(season==="fall"?["#E2531B","#F2A81D","#B8340F","#D98A1C"][i%4]:season==="spring"?(i%3?"#7BC47A":"#FFB7D5"):"#3C9A58")+'" opacity="'+(day?".9":".5")+'"/>'}
 var base=704,bk=day?(kind==="snow"||kind==="fog"?"#8C9AAA":"#3B4D63"):"#0E1830",wl=day?"#C9E0F5":"#FFD98A",gl=day?(kind==="snow"||kind==="fog"?"#7C8DA0":"#4C6C92"):"#0F1B38",wp="",lit=day?.3:.42;
@@ -633,8 +634,21 @@ if(kind==="fog")s+='<rect width="400" height="800" fill="#DCE3EA" opacity=".35"/
 s+='</svg>';
 return s;
 }
+var PHB="https://upload.wikimedia.org/wikipedia/commons/thumb/";
+function pghPhoto(){
+var kind=wxKind(WX.code),season=WX.season,day=WX.day===null?(new Date().getHours()>=7&&new Date().getHours()<18):WX.day;
+var F={clear:"",cloud:"saturate(.8) brightness(.92)",rain:"grayscale(.5) brightness(.72)",storm:"grayscale(.65) brightness(.5)",snow:"grayscale(.45) brightness(1.08) contrast(.92)",fog:"grayscale(.4) brightness(1.1) contrast(.8)"}[kind];
+if(!day&&kind!=="clear"&&kind!=="cloud")F+=" brightness(.85)";
+var src=day?PHB+"7/74/Pittsburgh_skyline_panorama_daytime.jpg/1920px-Pittsburgh_skyline_panorama_daytime.jpg":PHB+"b/b6/Pittsburgh_skyline_panorama_at_night.jpg/1920px-Pittsburgh_skyline_panorama_at_night.jpg";
+var o='<style>.pph{position:absolute;left:0;right:0;bottom:0;height:56vh;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%)}.pph img{position:absolute;bottom:0;left:0;height:100%;width:auto;max-width:none;animation:pphpan 110s ease-in-out infinite alternate;will-change:transform}@keyframes pphpan{0%{transform:translateX(-27%)}100%{transform:translateX(-47%)}}@media (prefers-reduced-motion:reduce){.pph img{animation:none;transform:translateX(-37%)}}</style>';
+o+='<div class="pph"><img alt="" src="'+src+'" style="filter:'+(F||"none")+'">';
+if(season==="winter"&&day)o+='<div style="position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(transparent,rgba(238,244,250,.8))"></div>';
+if(kind==="fog"||kind==="snow")o+='<div class="fg" style="position:absolute;left:0;width:200%;top:30%;height:50%;background:linear-gradient(transparent,rgba(225,232,238,.55),transparent)"></div>';
+o+='<div style="position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(transparent,rgba(6,12,22,.55))"></div></div>';
+return o;
+}
 function buildPgh(sc){
-sc.innerHTML=pghHTML();
+sc.innerHTML=pghHTML()+pghPhoto();
 var kind=wxKind(WX.code),season=WX.season,day=WX.day===null?(new Date().getHours()>=7&&new Date().getHours()<18):WX.day;
 var f=document.createDocumentFragment(),i,e;
 function add(n,fn){for(var k=0;k<n;k++){e=fn(k);f.appendChild(e)}}
