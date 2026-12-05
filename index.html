@@ -163,6 +163,13 @@ html.th-neon .theme[aria-pressed=true]{box-shadow:0 0 14px var(--accent)}
 html.th-neon input,html.th-neon select{border-color:rgba(0,240,255,.5)}
 @keyframes nxgrid{0%{background-position:0 0}100%{background-position:0 60px}}
 @keyframes nxpulse{0%,100%{opacity:.8}50%{opacity:1}}
+.row.tap{cursor:pointer}.row.tap:active{opacity:.7}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding-bottom:0}
+.sbox{width:100%;max-width:560px;max-height:86vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(100px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.4)}
+.sbox .chips{display:flex;flex-wrap:wrap;gap:6px}.sbox .q{flex:0 0 auto!important;padding:8px 12px;font-size:13px;min-height:0}
+.pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;text-align:center}.pstats b{display:block;font-size:17px}.pstats span{font-size:10px;color:var(--muted)}
+.mini{display:flex;align-items:flex-end;gap:3px;height:56px}.mini i{flex:1;background:var(--line);border-radius:3px 3px 0 0}.mini i.hit{background:var(--accent)}
+.minil{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px}
 .tw{animation:twk 3s ease-in-out infinite alternate}
 @keyframes twk{0%{opacity:.15}100%{opacity:1}}
 .sh{animation:shm 4.6s ease-in-out infinite alternate}
@@ -303,6 +310,29 @@ function delChal(id){
 delete S.chal[id];delete S.join[id];ui.del=null;render();
 api("DELETE","/chal/"+id).then(function(){return api("DELETE","/join/"+id)}).catch(fail);toast("Challenge removed");
 }
+var CHEERS=["\uD83D\uDD25 You\u2019ve got this!","\uD83D\uDC4F Great job!","\uD83D\uDCAA Keep it up!","\uD83D\uDC5F Let\u2019s get those steps!"];
+function cheersFor(n){return Object.keys(S.log).map(function(k){return S.log[k]}).filter(function(l){return l.ch==="cheer"&&l.to===n}).sort(function(a,b){return b.t-a.t})}
+function personSheet(n){
+var d=new Date(),mk=cur(),best=0,bd="",days=[],i;
+var dd=dim(mk);for(i=1;i<=dd;i++){var ds=mk+"-"+pad(i),v=dv(ds,"steps",n);if(v>best){best=v;bd=ds}}
+for(i=13;i>=0;i--){var x=new Date();x.setDate(x.getDate()-i);days.push({d:x,v:dv(dstr(x),"steps",n)})}
+var mx=Math.max(DAILY,Math.max.apply(null,days.map(function(z){return z.v})));
+var hit=days.filter(function(z){return z.v>=DAILY}).length,tot=mtotal(mk,"steps",n);
+var h='<div class="sheet" data-act="closep"><div class="sbox"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:22px">'+esc(n)+(n===me?' <span class="tag">you</span>':'')+'</h2><button class="link" data-act="closep">Close</button></div>';
+h+='<div class="pstats"><div><b>'+fmt(tot)+'</b><span>steps this month</span></div><div><b>'+streak(n)+'</b><span>day streak</span></div><div><b>'+hit+'/14</b><span>goal days</span></div><div><b>'+fmt(best)+'</b><span>best day</span></div></div>';
+h+='<div class="label" style="margin:10px 0 4px">Last 14 days</div><div class="mini">'+days.map(function(z){return '<i class="'+(z.v>=DAILY?"hit":"")+'" style="height:'+Math.max(4,Math.round(z.v/mx*100))+'%" title="'+fmt(z.v)+'"></i>'}).join("")+'</div><div class="minil"><span>'+(days[0].d.getMonth()+1)+'/'+days[0].d.getDate()+'</span><span>today '+fmt(days[13].v)+'</span></div>';
+if(n!==me){
+h+='<div class="label" style="margin:14px 0 6px">Send a cheer</div><div class="chips">'+CHEERS.map(function(c,k){return '<button class="q" data-act="cheer" data-p="'+esc(n)+'" data-k="'+k+'">'+c+'</button>'}).join("")+'</div><div class="inl"><input id="cheer-in" type="text" maxlength="60" placeholder="Or write your own"><button class="btn" data-act="cheercustom" data-p="'+esc(n)+'">Send</button></div>';
+}
+var cs=cheersFor(n).slice(0,5);
+if(cs.length)h+='<div class="label" style="margin:14px 0 4px">Cheers for '+(n===me?'you':esc(n))+'</div>'+cs.map(function(c){return '<div class="row"><div class="grow"><span class="nm">'+esc(c.name)+'</span> <span class="sub">'+esc(c.msg)+'</span></div></div>'}).join("");
+return h+'</div></div>';
+}
+function sendCheer(to,msg){
+msg=(msg||"").trim().slice(0,60);if(!me||!msg)return;
+var o={n:0,name:me,ch:"cheer",to:to,msg:msg,t:Date.now()};
+api("POST","/log",o).then(function(r){S.log[r.name]=o;render()}).catch(fail);toast("Cheer sent to "+to);
+}
 function rmPerson(n){
 delete S.people[n];ui.rmp=null;var ps=[api("DELETE","/people/"+encodeURIComponent(n))];
 Object.keys(S.join).forEach(function(id){if(S.join[id]&&n in S.join[id]){delete S.join[id][n];ps.push(api("DELETE","/join/"+id+"/"+encodeURIComponent(n)))}});
@@ -347,6 +377,8 @@ h+='<div style="display:flex;justify-content:space-between;align-items:baseline"
 +(ui.last&&ui.last.id===c.id?'<div style="text-align:right"><button class="link" data-act="undo">Undo +'+fmt(ui.last.n)+'</button></div>':'')
 +'<div style="text-align:right"><button class="link" data-act="leave" data-ch="'+c.id+'" style="color:var(--muted);font-weight:500">Leave challenge</button></div></div>';
 });
+if(me){var mc=cheersFor(me).filter(function(c){return Date.now()-c.t<3*864e5}).slice(0,3);
+if(mc.length)h+='<div class="card"><h2>Cheers for you</h2>'+mc.map(function(c){return '<div class="row"><div class="grow"><span class="nm">'+esc(c.name)+'</span> <span class="sub">'+esc(c.msg)+'</span></div></div>'}).join("")+'</div>'}
 el.innerHTML=h;
 }
 function board(c,mk){
@@ -357,7 +389,7 @@ if(!list.length)return h+'<p class="sub">No one has joined yet.</p></div>';
 h+='<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="big" style="font-size:34px">'+fmt(team)+'</span><span class="sub">team · goal '+fmt(tg)+'</span></div>'+bar(team/tg);
 h+='<div style="margin-top:8px">';
 list.forEach(function(x,i){
-h+='<div class="row"><span class="rank">'+(i+1)+'</span><div class="grow"><div class="nm">'+esc(x.n)+(x.n===me?' <span class="tag">you</span>':'')+'</div>'+bar(x.t/goal)+'</div><div style="text-align:right"><div class="num">'+fmt(x.t)+'</div><div class="sub">'+(c.steps?'today '+fmt(x.td):Math.round(x.t/goal*100)+'%')+'</div></div></div>';
+h+='<div class="row tap" data-act="person" data-p="'+esc(x.n)+'"><span class="rank">'+(i+1)+'</span><div class="grow"><div class="nm">'+esc(x.n)+(x.n===me?' <span class="tag">you</span>':'')+'</div>'+bar(x.t/goal)+'</div><div style="text-align:right"><div class="num">'+fmt(x.t)+'</div><div class="sub">'+(c.steps?'today '+fmt(x.td):Math.round(x.t/goal*100)+'%')+'</div></div></div>';
 });
 return h+'</div></div>';
 }
@@ -367,8 +399,9 @@ chalsFor(mk).forEach(function(c){h+=board(c,mk)});
 var logs=Object.keys(S.log).map(function(k){return S.log[k]}).sort(function(a,b){return b.t-a.t}).slice(0,10);
 if(logs.length){
 var all={};chalsFor(mk).forEach(function(c){all[c.id]=c});Object.keys(S.chal).forEach(function(id){all[id]=all[id]||{name:S.chal[id].name,unit:S.chal[id].unit}});
-h+='<div class="card"><h2>Latest</h2>'+logs.map(function(l){var c=all[l.ch]||{unit:"steps"};return '<div class="row"><div class="grow"><span class="nm">'+esc(l.name)+'</span> <span class="sub">+'+fmt(l.n)+' '+esc(c.unit||"steps")+'</span></div><span class="sub">'+new Date(l.t).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</span></div>'}).join("")+'</div>';
+h+='<div class="card"><h2>Latest</h2>'+logs.map(function(l){if(l.ch==="cheer")return '<div class="row"><div class="grow"><span class="nm">'+esc(l.name)+'</span> <span class="sub">cheered '+esc(l.to)+': '+esc(l.msg)+'</span></div><span class="sub">'+new Date(l.t).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</span></div>';var c=all[l.ch]||{unit:"steps"};return '<div class="row"><div class="grow"><span class="nm">'+esc(l.name)+'</span> <span class="sub">+'+fmt(l.n)+' '+esc(c.unit||"steps")+'</span></div><span class="sub">'+new Date(l.t).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</span></div>'}).join("")+'</div>';
 }
+if(ui.person)h+=personSheet(ui.person);
 $("#p-team").innerHTML=h;
 }
 function paneSettings(){
@@ -809,6 +842,10 @@ else if(act==="join")joinCh(id,true);
 else if(act==="leave")joinCh(id,false);
 else if(act==="pick")addPerson(t.dataset.n);
 else if(act==="newname")addPerson($("#newname").value);
+else if(act==="person"){ui.person=t.dataset.p;render()}
+else if(act==="closep"){if(e.target.closest(".sbox")&&!e.target.closest("button"))return;ui.person=null;render()}
+else if(act==="cheer")sendCheer(t.dataset.p,CHEERS[+t.dataset.k]);
+else if(act==="cheercustom"){var ci=$("#cheer-in");sendCheer(t.dataset.p,ci.value);ci.value=""}
 else if(act==="rmp"){ui.rmp=t.dataset.p;render()}
 else if(act==="confirmrm")rmPerson(t.dataset.p);
 else if(act==="switch"){me="";ls("dh_me",null);ui.tab="today";render()}
