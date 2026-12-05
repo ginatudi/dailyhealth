@@ -345,6 +345,9 @@ h+='<div class="pstats" style="grid-template-columns:repeat(3,1fr);margin-top:12
 h+='<div class="label" style="margin:14px 0 4px">Today</div><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="big" style="font-size:30px">'+fmt(td)+'</span><span class="sub">/ '+fmt(DAILY)+' \u00b7 '+(td>=DAILY?"Done for today":fmt(DAILY-td)+" to go")+' \u00b7 \uD83D\uDD25 '+streak(me)+' day streak</span></div>'+bar(td/DAILY);
 var mine=Object.keys(S.log).map(function(k){var l=S.log[k];l.k=k;return l}).filter(function(l){return l.name===me&&l.ch!=="cheer"&&l.n>0}).sort(function(a,b){return b.t-a.t}).slice(0,6);
 h+='<div class="label" style="margin:14px 0 4px">Your recent adds</div>'+(mine.length?'<p class="sub" style="margin:0 0 4px">Tap Remove to fix a mistake.</p>'+mine.map(function(l){var c=S.chal[l.ch];var u=l.ch==="steps"?"steps":(c?c.unit:"");return '<div class="row"><div class="grow"><span class="nm">+'+fmt(l.n)+'</span> <span class="sub">'+esc(u)+' \u00b7 '+ago(l.t)+'</span></div><button class="link" data-act="rmlog" data-k="'+esc(l.k)+'">Remove</button></div>'}).join(""):'<p class="sub">Nothing yet. Add steps on Today.</p>');
+var opts="",i,DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+for(i=1;i<=31;i++){var x=new Date();x.setDate(x.getDate()-i);var v=dv(dstr(x),"steps",me);opts+='<option value="'+dstr(x)+'">'+DN[x.getDay()]+" "+MN[x.getMonth()]+" "+x.getDate()+" \u00b7 "+(v?fmt(v)+" steps":"no steps")+'</option>'}
+h+='<div class="label" style="margin:14px 0 4px">Missed a day?</div><p class="sub" style="margin:0 0 8px">Pick the day and type the total steps for that day. It replaces what is there.</p><div style="display:grid;gap:8px;grid-template-columns:minmax(0,1fr)"><select id="bf-d" aria-label="Day" style="width:100%;box-sizing:border-box;min-width:0">'+opts+'</select><div class="inl"><input id="bf-n" type="number" inputmode="numeric" min="0" placeholder="Steps that day"><button class="btn" data-act="bfsave">Save day</button></div></div>';
 return h+'</div>';
 }
 function rmLog(k){
@@ -866,6 +869,8 @@ else if(act==="person"){ui.person=t.dataset.p;render()}
 else if(act==="closep"){if(e.target.closest(".sbox")&&!e.target.closest("button"))return;ui.person=null;render()}
 else if(act==="cheer")sendCheer(t.dataset.p,CHEERS[+t.dataset.k]);
 else if(act==="cheercustom"){var ci=$("#cheer-in");sendCheer(t.dataset.p,ci.value);ci.value=""}
+else if(act==="bfsave"){var bd=$("#bf-d").value,bn=Math.floor(+$("#bf-n").value);if(!me||!bd||!(bn>=0)||$("#bf-n").value===""){toast("Type the steps first",true);return}
+setDay(bd,"steps",me,bn);$("#bf-n").value="";render();api("PUT","/days/"+bd+"/steps/"+encodeURIComponent(me),bn).catch(fail);toast("Saved "+bd.slice(5)+": "+fmt(bn))}
 else if(act==="rmlog")rmLog(t.dataset.k);
 else if(act==="gotit"){try{localStorage.setItem("dh_cheer_seen",String(Date.now()))}catch(x){}render()}
 else if(act==="rmp"){ui.rmp=t.dataset.p;render()}
