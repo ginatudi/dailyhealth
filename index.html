@@ -583,13 +583,13 @@ if(day&&kind==="clear"){if(season==="fall")sky[2]="#FFD39A";if(season==="spring"
 var hill={winter:["#DCE6EE","#C3D0DC"],spring:["#68AC66","#4F9456"],summer:["#2E7A46","#1F6238"],fall:["#C0661F","#9C4A1A"]}[season];
 var bld=day?(kind==="snow"||kind==="fog"?"#5A6B7E":"#1F2C3E"):"#060A14";
 var s='<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" width="100%" height="100%"><defs><linearGradient id="pk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sky[0]+'"/><stop offset=".55" stop-color="'+sky[1]+'"/><stop offset="1" stop-color="'+sky[2]+'"/></linearGradient><linearGradient id="pr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sky[2]+'"/><stop offset="1" stop-color="'+sky[0]+'"/></linearGradient><radialGradient id="ps"><stop offset="0" stop-color="#FFF6D0"/><stop offset=".4" stop-color="#FFE08A" stop-opacity=".6"/><stop offset="1" stop-color="#FFE08A" stop-opacity="0"/></radialGradient></defs>';
-s+='<rect width="400" height="800" fill="url(#pk)"/>';
+s+='<rect width="400" height="800" fill="none"/>';
 if(!day&&(kind==="clear"||kind==="cloud")){for(var i=0;i<34;i++)s+='<circle class="tw" cx="'+(Math.random()*400).toFixed(0)+'" cy="'+(Math.random()*430).toFixed(0)+'" r="'+(Math.random()<.2?1.6:.9)+'" fill="#fff" opacity="'+(kind==="clear"?(.4+Math.random()*.6).toFixed(2):".18")+'"/>'}
 if(kind==="clear"||(kind==="cloud"&&WX.code<=2)){
 if(day)s+='<circle cx="305" cy="250" r="90" fill="url(#ps)"/><circle cx="305" cy="250" r="30" fill="#FFF3C4"/>';
 else s+='<circle cx="300" cy="230" r="70" fill="#CFE0FF" opacity=".14"/><circle cx="300" cy="230" r="24" fill="#EFF4FF"/><circle cx="291" cy="224" r="24" fill="'+sky[0]+'" opacity=".0"/>';
 }
-var nc=kind==="clear"?2:kind==="cloud"?5:kind==="snow"?5:kind==="fog"?3:7,cc=day?(kind==="rain"||kind==="storm"?"#6B7888":kind==="snow"?"#E4EAF0":"#FFFFFF"):(kind==="storm"?"#1A2236":"#33435F");
+var nc=kind==="clear"?2:kind==="cloud"?5:kind==="snow"?5:kind==="fog"?3:7,cc=day?(kind==="rain"||kind==="storm"?"#6B7888":kind==="snow"?"#E4EAF0":"#FFE2EA"):(kind==="storm"?"#1A2236":"#33435F");
 for(i=0;i<nc;i++){var cx=rnd(-20,380),cy=rnd(60,340),sc=rnd(.7,1.5);s+='<g class="cl" style="animation-duration:'+rnd(60,140).toFixed(0)+'s;animation-delay:-'+rnd(0,100).toFixed(0)+'s" opacity="'+(kind==="clear"?".7":".92")+'"><g transform="translate('+cx.toFixed(0)+' '+cy.toFixed(0)+') scale('+sc.toFixed(2)+')" fill="'+cc+'"><ellipse cx="0" cy="0" rx="46" ry="14"/><ellipse cx="-22" cy="-9" rx="24" ry="14"/><ellipse cx="10" cy="-14" rx="28" ry="17"/><ellipse cx="34" cy="-4" rx="20" ry="11"/></g></g>'}
 s+='</svg>';return s;
 s+='<path d="M0 600 Q70 548 150 585 T290 570 T400 590 L400 720 L0 720Z" fill="'+hill[1]+'" opacity="'+(day?".9":".55")+'"/><path d="M0 625 Q90 585 190 618 T400 604 L400 720 L0 720Z" fill="'+hill[0]+'" opacity="'+(day?".95":".6")+'"/>';
@@ -635,20 +635,29 @@ s+='</svg>';
 return s;
 }
 var PHB="https://upload.wikimedia.org/wikipedia/commons/thumb/";
+function pghSky(){
+var kind=wxKind(WX.code),day=WX.day===null?(new Date().getHours()>=7&&new Date().getHours()<18):WX.day;
+var G=day?(kind==="rain"||kind==="storm")?["#0B1030","#27306A","#5A4A86","#8A6A9A","#C28A9A"]:(kind==="snow"||kind==="fog")?["#5C6FA8","#A9B4D8","#E8D8E4","#FFE3C8","#FFE9C8"]:["#0F1750","#2C45A0","#9A5FB8","#F2788A","#FF9A52","#FFC84A","#FFD978"]:["#040820","#101C58","#33287A","#7A3E8A","#D2587A"];
+var st=G.map(function(c,i){return c+" "+Math.round(i*100/(G.length-1))+"%"}).join(",");
+return '<div style="position:absolute;inset:0;background:linear-gradient(to bottom,'+st+')"></div>';
+}
 function pghPhoto(){
 var kind=wxKind(WX.code),season=WX.season,day=WX.day===null?(new Date().getHours()>=7&&new Date().getHours()<18):WX.day;
-var F={clear:"",cloud:"saturate(.8) brightness(.92)",rain:"grayscale(.5) brightness(.72)",storm:"grayscale(.65) brightness(.5)",snow:"grayscale(.45) brightness(1.08) contrast(.92)",fog:"grayscale(.4) brightness(1.1) contrast(.8)"}[kind];
-if(!day&&kind!=="clear"&&kind!=="cloud")F+=" brightness(.85)";
+var F={clear:"saturate(1.4) contrast(1.08)",cloud:"saturate(1.3) contrast(1.06)",rain:"saturate(.95) brightness(.72)",storm:"saturate(.85) brightness(.55)",snow:"saturate(1) brightness(1.05)",fog:"saturate(.85) brightness(1.05) contrast(.9)"}[kind];
+if(!day)F+=" brightness(1.1) saturate(1.2)";
 var src=day?PHB+"7/74/Pittsburgh_skyline_panorama_daytime.jpg/1920px-Pittsburgh_skyline_panorama_daytime.jpg":PHB+"b/b6/Pittsburgh_skyline_panorama_at_night.jpg/1920px-Pittsburgh_skyline_panorama_at_night.jpg";
-var o='<style>.pph{position:absolute;left:0;right:0;bottom:0;height:56vh;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%)}.pph img{position:absolute;bottom:0;left:0;height:100%;width:auto;max-width:none;animation:pphpan 110s ease-in-out infinite alternate;will-change:transform}@keyframes pphpan{0%{transform:translateX(-27%)}100%{transform:translateX(-47%)}}@media (prefers-reduced-motion:reduce){.pph img{animation:none;transform:translateX(-37%)}}</style>';
-o+='<div class="pph"><img alt="" src="'+src+'" style="filter:'+(F||"none")+'">';
-if(season==="winter"&&day)o+='<div style="position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(transparent,rgba(238,244,250,.8))"></div>';
-if(kind==="fog"||kind==="snow")o+='<div class="fg" style="position:absolute;left:0;width:200%;top:30%;height:50%;background:linear-gradient(transparent,rgba(225,232,238,.55),transparent)"></div>';
+var gl=day?"rgba(255,215,100,.95),rgba(255,150,70,.5) 34%,rgba(255,80,130,.2) 58%":"rgba(255,140,170,.6),rgba(190,80,200,.35) 38%,rgba(90,60,200,.15) 60%";
+var o='<style>.pgl{position:absolute;left:-20%;right:-20%;bottom:16vh;height:54vh;mix-blend-mode:screen;animation:pgla 7s ease-in-out infinite alternate}@keyframes pgla{0%{opacity:.7}100%{opacity:1}}.pph{position:absolute;left:0;right:0;bottom:0;height:56vh;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%)}.pph img{position:absolute;bottom:0;left:0;height:auto;width:max(230vh,190vw);max-width:none;animation:pphpan 110s ease-in-out infinite alternate;will-change:transform}@keyframes pphpan{0%{transform:translateX(-27%)}100%{transform:translateX(-47%)}}@media (prefers-reduced-motion:reduce){.pph img{animation:none;transform:translateX(-37%)}.pgl{animation:none}}</style>';
+o+='<div class="pgl" style="background:radial-gradient(ellipse at 50% 100%,'+gl+',transparent 76%)"></div>';
+o+='<div class="pph"><img alt="" src="'+src+'" style="filter:'+F+'">';
+o+='<div style="position:absolute;inset:0;mix-blend-mode:overlay;background:linear-gradient(to bottom,'+(day?"rgba(60,90,255,.25),rgba(255,160,60,.4)":"rgba(100,60,255,.3),rgba(255,90,140,.3)")+')"></div>';
+if(kind==="snow"&&day)o+='<div style="position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(transparent,rgba(238,244,250,.5))"></div>';
+if(kind==="fog"||kind==="snow")o+='<div class="fg" style="position:absolute;left:0;width:200%;top:30%;height:50%;background:linear-gradient(transparent,rgba(225,232,238,.45),transparent)"></div>';
 o+='<div style="position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(transparent,rgba(6,12,22,.55))"></div></div>';
 return o;
 }
 function buildPgh(sc){
-sc.innerHTML=pghHTML()+pghPhoto();
+sc.innerHTML=pghSky()+pghHTML()+pghPhoto();
 var kind=wxKind(WX.code),season=WX.season,day=WX.day===null?(new Date().getHours()>=7&&new Date().getHours()<18):WX.day;
 var f=document.createDocumentFragment(),i,e;
 function add(n,fn){for(var k=0;k<n;k++){e=fn(k);f.appendChild(e)}}
