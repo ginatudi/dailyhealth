@@ -303,6 +303,11 @@ function delChal(id){
 delete S.chal[id];delete S.join[id];ui.del=null;render();
 api("DELETE","/chal/"+id).then(function(){return api("DELETE","/join/"+id)}).catch(fail);toast("Challenge removed");
 }
+function rmPerson(n){
+delete S.people[n];ui.rmp=null;var ps=[api("DELETE","/people/"+encodeURIComponent(n))];
+Object.keys(S.join).forEach(function(id){if(S.join[id]&&n in S.join[id]){delete S.join[id][n];ps.push(api("DELETE","/join/"+id+"/"+encodeURIComponent(n)))}});
+render();Promise.all(ps).catch(fail);toast("Removed "+n);
+}
 var ICON={
 today:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
 team:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c3 0 5 2 5 5"/></svg>',
@@ -391,6 +396,8 @@ h+='</div>';
 var pre=BASE+"/days/";
 h+='<div class="card"><h2>Auto-sync iPhone steps</h2><p class="sub" style="margin-top:0">Optional. Once set up, your iPhone sends your Health steps every night, so you never type them. It replaces today\u2019s total, it does not add to it. Takes about 5 minutes.</p><details data-k="sync"><summary class="link" style="cursor:pointer">Show the setup</summary><ol class="steps"><li>Open the <b>Shortcuts</b> app. Tap <b>+</b> (top right).</li><li>Tap <b>Add Action</b>, search <b>Find Health Samples</b>, tap it. Tap <b>Add Filter</b> twice: set <b>Type</b> to <b>Steps</b>, and <b>Start Date</b> to <b>is today</b>.</li><li>Add the action <b>Calculate Statistics</b>. Set it to <b>Sum</b>.</li><li>Add the action <b>Format Date</b>. Date is <b>Current Date</b>. Tap <b>Date Format</b>, choose <b>Custom</b>, type <b>yyyy-MM-dd</b>.</li><li>Add the action <b>Get Contents of URL</b>. Tap the URL box. Tap the button below to copy the first part, then paste it. Next tap the <b>Formatted Date</b> variable above the keyboard. Then type <b>/steps.json</b> at the end.</li><li>Tap <b>Show More</b> on that action. Set <b>Method</b> to <b>PATCH</b>. Set <b>Request Body</b> to <b>JSON</b>.</li><li>Tap <b>Add new field</b>, choose <b>Number</b>. For the key type your name exactly: <b>'+esc(me||"YourName")+'</b>. For the value tap the box and pick <b>Calculation Result</b> (or Sum).</li><li>Tap the play button once. Allow Health access and Allow sending. Then open the Today tab: your steps should match your Health app.</li><li>To make it automatic: Shortcuts, <b>Automation</b> tab, <b>+</b>, <b>Time of Day</b>, 9:30 PM, Daily, <b>Run Immediately</b>, then pick this shortcut.</li></ol><button class="btn ghost sm" data-act="copyurl">Copy first part of the address</button><p class="sub" style="font-size:12px;margin-top:8px">If the number is too high, your iPhone and Apple Watch may both be counting. In that case just use the buttons on Today.</p></details></div>';
 h+='<div class="card"><h2>How to</h2><details data-k="how"><summary class="link" style="cursor:pointer">Show how DailyHealth works</summary><ol class="steps"><li><b>Join:</b> on Today, type your name and tap Join. Your phone remembers you.</li><li><b>Log steps:</b> tap +500, +1,000, +2,500 or +5,000, or type your total under Set today\u2019s total. Made a mistake? Tap Undo.</li><li><b>Goal:</b> 10,000 steps a day. The ring fills as you go, and the days-left countdown is at the top.</li><li><b>Team:</b> see everyone\u2019s month so far, ranked.</li><li><b>Trends:</b> one line per month so you can compare them. Use the menus to switch person, challenge, running total or per day. Tap a legend name to hide a month.</li><li><b>Monthly challenges:</b> in Settings, tap Add a challenge, name it, set the unit and goal, and pick the month. Everyone taps Join on Today to take part.</li><li><b>Themes:</b> pick one above. Beach and Neon have music, so tap the note at the top to play or pause.</li><li><b>Friends:</b> tap Copy invite link and send it. Keep it private.</li><li><b>Home Screen:</b> in Safari tap Share, then Add to Home Screen.</li></ol></details></div>';
+var pn=Object.keys(S.people).sort();
+h+='<div class="card"><h2>People</h2><p class="sub" style="margin-top:0">Remove anyone who is no longer in the group. They disappear from Team and Trends.</p>'+(pn.length?pn.map(function(n){return '<div class="row"><div class="grow"><div class="nm">'+esc(n)+(n===me?' <span class="tag">you</span>':'')+'</div></div>'+(n===me?'':(ui.rmp===n?'<button class="btn sm" style="background:#FF5C6C" data-act="confirmrm" data-p="'+esc(n)+'">Remove?</button>':'<button class="link" data-act="rmp" data-p="'+esc(n)+'" style="color:var(--muted)">Remove</button>'))+'</div>'}).join(''):'<p class="sub">No one has joined yet.</p>')+'</div>';
 h+='<div class="card"><h2>You</h2><div class="row"><div class="grow"><div class="nm">'+esc(me||"Not set")+'</div></div><button class="link" data-act="switch">Switch name</button></div><h2 style="margin-top:14px">Invite friends</h2><p class="sub" style="margin-top:0">Share this private link. Anyone with it can join. Keep it to people you trust.</p><button class="btn full" data-act="copylink">Copy invite link</button></div>';
 $("#p-settings").innerHTML=h;
 }
@@ -802,6 +809,8 @@ else if(act==="join")joinCh(id,true);
 else if(act==="leave")joinCh(id,false);
 else if(act==="pick")addPerson(t.dataset.n);
 else if(act==="newname")addPerson($("#newname").value);
+else if(act==="rmp"){ui.rmp=t.dataset.p;render()}
+else if(act==="confirmrm")rmPerson(t.dataset.p);
 else if(act==="switch"){me="";ls("dh_me",null);ui.tab="today";render()}
 else if(act==="theme"){theme=t.dataset.t;ls("dh_theme",theme);applyTheme();render()}
 else if(act==="music"){if(window.DHMusic){DHMusic.toggle();render()}}
