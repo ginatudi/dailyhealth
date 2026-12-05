@@ -24,6 +24,7 @@ input,select{font:inherit;color:var(--ink)}
 .top{display:flex;align-items:baseline;justify-content:space-between;margin:6px 2px 14px}
 .brand{font-weight:800;letter-spacing:.02em;font-size:20px}
 .brand b{color:var(--accent)}
+.dleft{display:inline-block;margin-left:6px;padding:3px 9px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:11px;letter-spacing:.04em;text-transform:none;font-weight:800}
 .month{font-size:13px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 14px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .card h2{margin:0 0 10px;font-size:15px;font-weight:700;letter-spacing:.01em}
@@ -92,7 +93,7 @@ code,.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:br
 .lock{max-width:420px;margin:18vh auto 0;text-align:center;padding:0 24px}
 .lock h1{font-size:28px;margin:0 0 10px}
 .musicbtn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,6,30,.45);display:none;align-items:center;justify-content:center;font-size:18px;color:#fff;padding:0}
-html.th-beach .musicbtn{display:flex}
+html.th-beach .musicbtn,html.th-neon .musicbtn{display:flex}
 .tr{display:flex;align-items:center;gap:10px}
 .wx{display:none;margin:-4px 0 12px;font-size:12px;font-weight:700;padding:6px 11px;border-radius:99px;background:rgba(10,20,30,.45);color:#fff;border:1px solid rgba(255,255,255,.25);width:max-content;max-width:100%}
 html.th-pgh .wx{display:block}
@@ -371,9 +372,9 @@ var h='<div class="card"><h2>Theme</h2><div class="themes">';
 [["orig","Original","linear-gradient(135deg,#0B1A1F,#33D6B0)"],["beach","Beach","linear-gradient(180deg,#3D1A6E,#E04A73 55%,#FFC46B)"],["pgh","Pittsburgh","linear-gradient(180deg,#1A2B44,#7DB7FF 60%,#FFC72C)"],["neon","Neon","linear-gradient(135deg,#FF2BD6,#07040F 50%,#00F0FF)"]].forEach(function(t){
 h+='<button class="theme" data-act="theme" data-t="'+t[0]+'" aria-pressed="'+(theme===t[0])+'"><div class="sw" style="background:'+t[2]+'"></div><span>'+t[1]+'</span></button>';
 });
-h+='</div>'+(theme==="beach"?'<div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between"><span class="sub">Island reggae music</span><button class="btn sm" data-act="music">'+(window.DHMusic&&DHMusic.on?"Pause":"Play")+'</button></div>':'')
+h+='</div>'+((theme==="beach"||theme==="neon")?'<div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between"><span class="sub">'+(theme==="neon"?"Synthwave music":"Island reggae music")+'</span><button class="btn sm" data-act="music">'+(window.DHMusic&&DHMusic.on?"Pause":"Play")+'</button></div>':'')
 +(theme==="pgh"?'<p class="sub" style="margin:12px 0 0">Follows the live Pittsburgh weather and the season. '+esc($("#wx").textContent)+'</p>':'')+'</div>';
-h+='<div class="card"><h2>Challenges</h2><p class="sub" style="margin-top:0">Steps (10,000 a day) is always on. Add more for any month.</p>';
+h+='<div class="card"><h2>Challenges</h2><p class="sub" style="margin-top:0">Steps (10,000 a day) is always on. Tap Add a challenge, then pick the month it is for, like January 2027. It shows up on Today when that month starts.</p>';
 var ids=Object.keys(S.chal).sort(function(a,b){return S.chal[b].month.localeCompare(S.chal[a].month)||S.chal[a].name.localeCompare(S.chal[b].name)});
 ids.forEach(function(id){
 var c=S.chal[id];
@@ -389,10 +390,13 @@ h+='<div style="margin-top:12px;display:grid;gap:8px"><input id="cn" type="text"
 h+='</div>';
 var url=BASE+"/days/DATE/steps/"+encodeURIComponent(me||"YourName")+".json";
 h+='<div class="card"><h2>Auto-sync iPhone steps</h2><p class="sub" style="margin-top:0">Optional. A one-time Shortcut sends your Health steps each night.</p><details><summary class="link" style="cursor:pointer">Show the setup</summary><ol class="steps"><li>Open the Shortcuts app and tap + to make a new shortcut.</li><li>Add <b>Find Health Samples</b>: Type Steps, Start Date is today.</li><li>Add <b>Calculate Statistics</b> and choose Sum.</li><li>Add <b>Format Date</b>: Current Date, Custom, yyyy-MM-dd.</li><li>Add <b>Get Contents of URL</b>. Paste the address below. Replace DATE with the Formatted Date.</li><li>Set Method to PUT and Request Body to File, then pick the Calculation Result.</li><li>In Automation, run it every night at 9:30 PM and turn off Ask Before Running.</li></ol><code>'+esc(url)+'</code><button class="btn ghost sm" style="margin-top:8px" data-act="copyurl">Copy address</button></details></div>';
+h+='<div class="card"><h2>How to</h2><details><summary class="link" style="cursor:pointer">Show how DailyHealth works</summary><ol class="steps"><li><b>Join:</b> on Today, type your name and tap Join. Your phone remembers you.</li><li><b>Log steps:</b> tap +500, +1,000, +2,500 or +5,000, or type your total under Set today\u2019s total. Made a mistake? Tap Undo.</li><li><b>Goal:</b> 10,000 steps a day. The ring fills as you go, and the days-left countdown is at the top.</li><li><b>Team:</b> see everyone\u2019s month so far, ranked.</li><li><b>Trends:</b> one line per month so you can compare them. Use the menus to switch person, challenge, running total or per day. Tap a legend name to hide a month.</li><li><b>Monthly challenges:</b> in Settings, tap Add a challenge, name it, set the unit and goal, and pick the month. Everyone taps Join on Today to take part.</li><li><b>Themes:</b> pick one above. Beach and Neon have music, so tap the note at the top to play or pause.</li><li><b>Friends:</b> tap Copy invite link and send it. Keep it private.</li><li><b>Home Screen:</b> in Safari tap Share, then Add to Home Screen.</li></ol></details></div>';
 h+='<div class="card"><h2>You</h2><div class="row"><div class="grow"><div class="nm">'+esc(me||"Not set")+'</div></div><button class="link" data-act="switch">Switch name</button></div><h2 style="margin-top:14px">Invite friends</h2><p class="sub" style="margin-top:0">Share this private link. Anyone with it can join. Keep it to people you trust.</p><button class="btn full" data-act="copylink">Copy invite link</button></div>';
 $("#p-settings").innerHTML=h;
 }
+function updLeft(){var d=new Date(),n=dim(cur())-d.getDate()+1;$("#monthlbl").innerHTML=mname(cur(),true)+' <b class="dleft">'+n+(n===1?" day left":" days left")+'</b>'}
 function render(){
+updLeft();
 if(!loaded)return;
 var a=document.activeElement;
 if(a&&/INPUT|SELECT/.test(a.tagName)&&a.closest("#app"))return;
@@ -497,12 +501,11 @@ $("#stats").innerHTML=st;
 var KIM='<g transform="translate(212 726) scale(1.22)"><ellipse cx="6" cy="1.5" rx="38" ry="5.5" fill="#5A2A44"/><ellipse cx="2" cy="1" rx="22" ry="3" fill="#12041E" opacity=".4"/>'
 +'<rect x="14" y="-4" width="30" height="5" rx="1" fill="#7FD6E8" transform="skewX(-30)"/><rect x="24" y="-4" width="4" height="5" fill="#FFF3D0" transform="skewX(-30)"/><g class="bs-kim">'
 +'<g class="bs-hair"><path d="M-8.5 -58 Q-14 -50 -13.5 -38 Q-13 -28 -10 -19 Q-6 -16 -3 -20 L3 -20 Q6 -16 10 -19 Q13 -28 13.5 -38 Q14 -50 8.5 -58 Z" fill="#E9C050"/><path d="M-11 -44 Q-11.5 -32 -8 -21 M11 -44 Q11.5 -32 8 -21 M-6 -50 Q-7 -36 -5 -23 M6 -50 Q7 -36 5 -23" stroke="#C99A2E" stroke-width=".9" fill="none" opacity=".7"/></g>'
-+'<rect x="-5.5" y="-20" width="4.4" height="20" rx="2" fill="#F2B48A"/><rect x="1.1" y="-20" width="4.4" height="20" rx="2" fill="#E6A57B"/><ellipse cx="-4.4" cy="-0.4" rx="3.8" ry="1.5" fill="#E6A57B"/><ellipse cx="4.4" cy="-0.4" rx="3.8" ry="1.5" fill="#D99A70"/>'
-+'<path d="M-7 -47 L7 -47 L11.5 -20 Q0 -15.5 -11.5 -20 Z" fill="#FFF4E4"/><path d="M-10.8 -24 Q0 -19.5 10.8 -24 L11.5 -20 Q0 -15.5 -11.5 -20 Z" fill="#FF8A5B"/><path d="M-7 -47 L-5 -50 M7 -47 L5 -50" stroke="#FFF4E4" stroke-width="1.6"/>'
++'<rect x="-5.5" y="-20" width="4.4" height="20" rx="2" fill="#F2B48A"/><rect x="1.1" y="-20" width="4.4" height="20" rx="2" fill="#E6A57B"/><path d="M-9.4 -0.2 Q-9.4 -4 -6 -4.4 L-2.6 -3.4 L-1.6 -0.2 Z" fill="#fff"/><path d="M-9.6 0 H-1.4 V1.3 H-9.6 Z" fill="#19D3C5"/><path d="M-6 -4.4 L-3.6 -3.6" stroke="#FF5FA2" stroke-width="1"/><path d="M1.6 -0.2 Q1.6 -4 5 -4.4 L8.4 -3.4 L9.4 -0.2 Z" fill="#fff"/><path d="M1.4 0 H9.6 V1.3 H1.4 Z" fill="#19D3C5"/><path d="M5 -4.4 L7.4 -3.6" stroke="#FF5FA2" stroke-width="1"/>'
++'<path d="M-6.4 -47 L6.4 -47 L7.4 -25 L-7.4 -25 Z" fill="#F2B48A"/><path d="M-6.8 -47 L6.8 -47 L7.3 -38.5 Q0 -35.5 -7.3 -38.5 Z" fill="#19D3C5"/><path d="M-6.8 -39.4 Q0 -36.4 6.8 -39.4" stroke="#FF5FA2" stroke-width="1.1" fill="none"/><path d="M-4.6 -47 L-3.4 -50.4 M4.6 -47 L3.4 -50.4" stroke="#19D3C5" stroke-width="1.5"/><path d="M-7.9 -26 L7.9 -26 L9 -14.5 L1.2 -14.5 L0 -18 L-1.2 -14.5 L-9 -14.5 Z" fill="#1B2A55"/><rect x="-7.9" y="-26.4" width="15.8" height="2.2" fill="#FF5FA2"/><path d="M-8.4 -22 L-8.9 -14.8 M8.4 -22 L8.9 -14.8" stroke="#19D3C5" stroke-width="1.1"/>'
 +'<path d="M-7 -46 Q-12 -38 -11 -31" stroke="#F2B48A" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
 +'<g class="bs-wave"><path d="M7 -46 L14 -52 L13 -61" stroke="#E6A57B" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="-62.3" r="2.5" fill="#E6A57B"/></g>'
 +'<circle cx="0" cy="-56" r="7.2" fill="#F2B48A"/><path d="M-7.4 -57 Q-7 -64.6 0 -64.2 Q7 -64.6 7.4 -57 Q4 -61.5 -1.5 -60.6 Q-5 -60 -7.4 -57 Z" fill="#F3CE62"/>'
-+'<circle cx="5.6" cy="-62" r="2.6" fill="#FF5FA2"/><circle cx="5.6" cy="-62" r="1" fill="#FFE08A"/>'
 +'<circle cx="-2.6" cy="-55.6" r=".9" fill="#3A2A2A"/><circle cx="2.6" cy="-55.6" r=".9" fill="#3A2A2A"/><path d="M-2.6 -52.6 Q0 -50.4 2.6 -52.6" stroke="#B5473A" stroke-width="1" fill="none" stroke-linecap="round"/><circle cx="-4.4" cy="-53.2" r="1.3" fill="#FF9A9A" opacity=".5"/><circle cx="4.4" cy="-53.2" r="1.3" fill="#FF9A9A" opacity=".5"/>'
 +'</g><text x="0" y="-74" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-style="italic" font-size="10" fill="#FFF0E2" stroke="#2A0B2E" stroke-width=".6" paint-order="stroke">Kim</text></g>';
 function beachSVG(){
@@ -590,23 +593,42 @@ var nc=kind==="clear"?2:kind==="cloud"?5:kind==="snow"?5:kind==="fog"?3:7,cc=day
 for(i=0;i<nc;i++){var cx=rnd(-20,380),cy=rnd(60,340),sc=rnd(.7,1.5);s+='<g class="cl" style="animation-duration:'+rnd(60,140).toFixed(0)+'s;animation-delay:-'+rnd(0,100).toFixed(0)+'s" opacity="'+(kind==="clear"?".7":".92")+'"><g transform="translate('+cx.toFixed(0)+' '+cy.toFixed(0)+') scale('+sc.toFixed(2)+')" fill="'+cc+'"><ellipse cx="0" cy="0" rx="46" ry="14"/><ellipse cx="-22" cy="-9" rx="24" ry="14"/><ellipse cx="10" cy="-14" rx="28" ry="17"/><ellipse cx="34" cy="-4" rx="20" ry="11"/></g></g>'}
 s+='<path d="M0 600 Q70 548 150 585 T290 570 T400 590 L400 720 L0 720Z" fill="'+hill[1]+'" opacity="'+(day?".9":".55")+'"/><path d="M0 625 Q90 585 190 618 T400 604 L400 720 L0 720Z" fill="'+hill[0]+'" opacity="'+(day?".95":".6")+'"/>';
 for(i=0;i<22;i++){var tx=rnd(0,400),ty=rnd(596,640);if(season==="winter")s+='<path d="M'+tx.toFixed(0)+' '+(ty+14).toFixed(0)+'l0 -12" stroke="'+(day?"#6B5B4E":"#1B2230")+'" stroke-width="1.6"/>';else s+='<circle cx="'+tx.toFixed(0)+'" cy="'+ty.toFixed(0)+'" r="'+rnd(5,9).toFixed(1)+'" fill="'+(season==="fall"?["#E2531B","#F2A81D","#B8340F","#D98A1C"][i%4]:season==="spring"?(i%3?"#7BC47A":"#FFB7D5"):"#3C9A58")+'" opacity="'+(day?".9":".5")+'"/>'}
-var B=[[64,40,530],[98,36,480],[128,34,520]/*pad*/,[250,34,490],[280,38,525],[312,34,500]];
-s+='<g fill="'+bld+'"><rect x="60" y="540" width="290" height="170"/>';
-B.forEach(function(b){s+='<rect x="'+b[0]+'" y="'+b[2]+'" width="'+b[1]+'" height="'+(704-b[2])+'"/>'});
-s+='<rect x="150" y="400" width="28" height="304"/><rect x="154" y="392" width="20" height="10"/><path d="M214 704V520h6V500h6V480h6V470l3 -26 3 26v10h6v20h6v20h6v184z"/>';
-s+='<path d="M96 704V470l5 -30 5 30V450l5 -34 5 34V470l5 -26 5 26V704z"/><rect x="88" y="474" width="52" height="230"/>';
+var base=704,bk=day?(kind==="snow"||kind==="fog"?"#8C9AAA":"#3B4D63"):"#0E1830",wl=day?"#C9E0F5":"#FFD98A",gl=day?(kind==="snow"||kind==="fog"?"#7C8DA0":"#4C6C92"):"#0F1B38",wp="",lit=day?.3:.42;
+function win(x,w,top){for(var yy=top+8;yy<base-12;yy+=8)for(var xx=x+3;xx<x+w-4;xx+=6)if(Math.random()<lit)wp+='M'+xx+' '+yy+'h2.2v3.4h-2.2z'}
+function blk(x,w,top,c,o){s+='<rect x="'+x+'" y="'+top+'" width="'+w+'" height="'+(base-top)+'" fill="'+(c||bld)+'"'+(o?' opacity="'+o+'"':'')+'/>'}
+function roof(x1,x2,y,ty,c){s+='<path d="M'+x1+' '+y+'L'+((x1+x2)/2)+' '+ty+'L'+x2+' '+y+'Z" fill="'+(c||bld)+'"/>'}
+s+='<g id="sk"><g opacity=".8">';
+[[8,30,574],[34,26,556],[60,22,566],[300,24,552],[322,26,540],[348,28,552],[372,34,566]].forEach(function(b){blk(b[0],b[1],b[2],bk)});
 s+='</g>';
-if(!day){for(i=0;i<70;i++)s+='<rect class="tw" x="'+(10+Math.random()*380).toFixed(0)+'" y="'+(420+Math.random()*270).toFixed(0)+'" width="2" height="3" fill="#FFD98A" opacity="'+(.3+Math.random()*.7).toFixed(2)+'"/>'}
+blk(10,390,566,bld);
+blk(14,34,548);win(14,34,548);
+blk(50,38,500);win(50,38,500);blk(54,30,490);s+='<rect x="62" y="476" width="6" height="16" fill="'+bld+'"/>';
+blk(100,26,486);win(100,26,486);blk(104,18,468);blk(108,10,452);roof(108,118,452,424);
+s+='<line x1="113" y1="424" x2="113" y2="412" stroke="'+bld+'" stroke-width="1.2"/><circle class="tw" cx="113" cy="410" r="2.4" fill="#FF9A3C"/>';
+blk(134,22,522);win(134,22,522);roof(134,156,522,494);
+s+='<rect x="162" y="500" width="52" height="204" fill="'+gl+'"/>';
+s+='<rect x="178" y="462" width="24" height="40" fill="'+gl+'"/>';roof(178,202,462,428,gl);
+[[162,12],[202,12],[170,10],[194,10]].forEach(function(t,i){var ty=i<2?476:482;s+='<rect x="'+t[0]+'" y="'+ty+'" width="'+t[1]+'" height="26" fill="'+gl+'"/>';roof(t[0],t[0]+t[1],ty,ty-26,gl)});
+s+='<path d="M162 500V470M170 500V470M178 462V430M190 462V424" stroke="rgba(255,255,255,'+(day?".35":".18")+')" stroke-width=".8" fill="none"/>';
+s+='<line x1="190" y1="428" x2="190" y2="414" stroke="'+gl+'" stroke-width="1.2"/>';
+win(162,52,500);
+blk(222,42,388);s+='<rect x="248" y="388" width="16" height="316" fill="#000" opacity=".2"/><rect x="226" y="380" width="34" height="9" fill="'+bld+'"/><rect x="226" y="388" width="2" height="316" fill="rgba(255,255,255,'+(day?".25":".12")+')"/>';win(222,42,388);
+s+='<path d="M272 704V474L302 460V704Z" fill="'+bld+'"/>';win(272,30,474);
+blk(308,36,492);s+='<rect x="320" y="492" width="12" height="10" fill="'+bk+'"/>';win(308,36,492);
+blk(346,26,520);win(346,26,520);blk(372,28,536);win(372,28,536);
+s+='<path d="'+wp+'" fill="'+wl+'" opacity="'+(day?".3":".75")+'"/></g>';
+s+='<path d="M-10 704L24 704L8 692Z" fill="'+(season==="winter"?"#E4ECF3":"#2E7A46")+'"/><path class="sh" d="M16 700Q16 672 16 664M16 668Q9 662 5 668M16 668Q23 662 27 668" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>';
 var br="#F4B400";
 s+='<g stroke="'+br+'" fill="none" stroke-width="2.4"><path d="M-10 700Q60 700 118 636"/><path d="M118 636Q200 722 282 636"/><path d="M282 636Q340 700 410 700"/><line x1="118" y1="700" x2="118" y2="630" stroke-width="5"/><line x1="282" y1="700" x2="282" y2="630" stroke-width="5"/>';
 for(i=1;i<10;i++){var u=i/10,px=118+u*164,py=636+4*u*(1-u)*86*.92;s+='<line x1="'+px.toFixed(0)+'" y1="'+py.toFixed(0)+'" x2="'+px.toFixed(0)+'" y2="704" stroke-width="1"/>'}
 s+='</g><rect x="-10" y="702" width="420" height="6" fill="'+br+'"/>';
 var rv=day?(kind==="clear"?"#3E7CB8":"#56687C"):"#0B1426";
-s+='<rect x="0" y="708" width="400" height="92" fill="'+rv+'"/><rect x="0" y="708" width="400" height="30" fill="url(#pr)" opacity=".5"/>';
+s+='<rect x="0" y="708" width="400" height="92" fill="'+rv+'"/><rect x="0" y="708" width="400" height="30" fill="url(#pr)" opacity=".5"/><clipPath id="rvc"><rect x="0" y="708" width="400" height="70"/></clipPath><use href="#sk" transform="translate(0 1412) scale(1 -1)" opacity="'+(day?".22":".3")+'" clip-path="url(#rvc)"/>';
 for(i=0;i<9;i++)s+='<rect class="sh" x="'+(rnd(0,340)).toFixed(0)+'" y="'+(716+i*9)+'" width="'+rnd(30,70).toFixed(0)+'" height="1.6" rx=".8" fill="#fff" opacity=".35" style="animation-delay:-'+rnd(0,5).toFixed(1)+'s"/>';
 if(season==="winter")s+='<path d="M0 770Q60 752 130 768T270 764T400 770V800H0Z" fill="#F4F8FC"/>';
 else if(season==="fall")s+='<path d="M0 774Q70 760 150 772T290 768T400 774V800H0Z" fill="#8A3D12"/>';
 else s+='<path d="M0 774Q70 760 150 772T290 768T400 774V800H0Z" fill="'+(season==="spring"?"#4E9A58":"#2D7A44")+'"/>';
+s+='<path d="M0 742L126 800H0Z" fill="'+(season==="winter"?"#C9D5E0":season==="fall"?"#7A3A12":"#245E3A")+'"/><g transform="rotate(25.5 4 742)"><rect x="2" y="738" width="150" height="3" fill="#2A2018"/><g fill="#8A2B1E"><rect x="30" y="728" width="26" height="12" rx="2"/><rect x="82" y="728" width="26" height="12" rx="2"/></g><g fill="#FFE9A8" opacity="'+(day?".5":".95")+'"><rect x="34" y="731" width="5" height="4"/><rect x="42" y="731" width="5" height="4"/><rect x="86" y="731" width="5" height="4"/><rect x="94" y="731" width="5" height="4"/></g></g>';
 if(kind==="fog")s+='<rect width="400" height="800" fill="#DCE3EA" opacity=".35"/><rect class="fg" y="520" width="800" height="140" fill="url(#pr)" opacity=".5"/>';
 s+='</svg>';
 return s;
@@ -663,13 +685,14 @@ if(theme==="beach")sc.innerHTML=beachSVG();
 else if(theme==="neon")buildNeon(sc);
 else if(theme==="pgh")loadWeather();
 if(theme!=="pgh")$("#wx").textContent="";
-if(window.DHMusic&&theme!=="beach"&&DHMusic.on)DHMusic.stop();
-if(theme==="beach"&&ls("dh_music")==="1"&&window.DHMusic&&!DHMusic.on)DHMusic.armOnTap();
+if(window.DHMusic&&theme!=="beach"&&theme!=="neon"&&DHMusic.on)DHMusic.stop();
+if(window.DHMusic&&DHMusic.on&&(theme==="beach"||theme==="neon"))DHMusic.setStyle(theme==="neon"?"synth":"reggae");
+if((theme==="beach"||theme==="neon")&&ls("dh_music")==="1"&&window.DHMusic&&!DHMusic.on)DHMusic.armOnTap();
 var mb=$("#musicbtn");if(mb)mb.textContent=window.DHMusic&&DHMusic.on?"♫":"♪";
 if(loaded&&ui.tab==="trends")drawChart();
 }
 window.DHMusic=(function(){
-var ctx=null,out=null,on=false,timer=null,nextT=0,stepN=0,noiseBuf=null,armed=false,BPM=76,E=60/BPM/2;
+var ctx=null,out=null,on=false,timer=null,nextT=0,stepN=0,noiseBuf=null,armed=false,BPM=76,E=60/BPM/2,style="reggae";
 var CHD=[[48,[60,64,67,71]],[45,[57,60,64,67]],[50,[62,65,69,72]],[43,[59,62,65,67]]];
 var PENT=[72,74,76,79,81,84,76,79];
 function mf(n){return 440*Math.pow(2,(n-69)/12)}
@@ -688,7 +711,23 @@ function hat(c,o,t,v){var s=c.createBufferSource();s.buffer=noise(c);var f=c.cre
 function skank(c,o,t,tones){var f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=1900;var g=c.createGain();env(g,t,.004,.12,.17);f.connect(g);g.connect(o.dest);var send=c.createGain();send.gain.value=.45;g.connect(send);send.connect(o.dly);tones.forEach(function(n,i){var os=c.createOscillator();os.type="square";os.frequency.value=mf(n);os.detune.value=(i-1.5)*4;os.connect(f);os.start(t);os.stop(t+.2)})}
 function bass(c,o,t,n,len){var f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=520;var g=c.createGain();env(g,t,.012,len,.55);f.connect(g);g.connect(o.dest);[["triangle",0],["sine",0]].forEach(function(p){var os=c.createOscillator();os.type=p[0];os.frequency.value=mf(n-12);os.connect(f);os.start(t);os.stop(t+len+.1)})}
 function pluck(c,o,t,n){var g=c.createGain();env(g,t,.004,.55,.11);g.connect(o.dest);var send=c.createGain();send.gain.value=.7;g.connect(send);send.connect(o.dly);[["sine",1],["triangle",2]].forEach(function(p){var os=c.createOscillator();os.type=p[0];os.frequency.value=mf(n)*(p[1]===2?1:1);os.connect(g);os.start(t);os.stop(t+.7)})}
+var SC=[[45,[57,60,64]],[41,[53,57,60]],[48,[55,60,64]],[43,[55,59,62]]];
+function pad(c,o,t,tones,len){var f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=1100;var g=c.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(.075,t+len*.35);g.gain.linearRampToValueAtTime(0.0001,t+len);f.connect(g);g.connect(o.dest);var send=c.createGain();send.gain.value=.25;g.connect(send);send.connect(o.dly);tones.forEach(function(n,i){[-7,7].forEach(function(d){var os=c.createOscillator();os.type="sawtooth";os.frequency.value=mf(n);os.detune.value=d+i;os.connect(f);os.start(t);os.stop(t+len+.1)})})}
+function sbass(c,o,t,n,len){var f=c.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(260,t+len);var g=c.createGain();env(g,t,.006,len,.4);f.connect(g);g.connect(o.dest);var os=c.createOscillator();os.type="sawtooth";os.frequency.value=mf(n);os.connect(f);os.start(t);os.stop(t+len+.05)}
+function clap(c,o,t){var s=c.createBufferSource();s.buffer=noise(c);var f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=1500;f.Q.value=.8;var g=c.createGain();env(g,t,.002,.16,.38);s.connect(f);f.connect(g);g.connect(o.dest);var send=c.createGain();send.gain.value=.3;g.connect(send);send.connect(o.dly);s.start(t,Math.random()*.4);s.stop(t+.22)}
+function lead(c,o,t,n){var f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=3200;var g=c.createGain();env(g,t,.004,.2,.07);f.connect(g);g.connect(o.dest);var send=c.createGain();send.gain.value=.6;g.connect(send);send.connect(o.dly);[["square",0],["sawtooth",6]].forEach(function(p){var os=c.createOscillator();os.type=p[0];os.frequency.value=mf(n);os.detune.value=p[1];os.connect(f);os.start(t);os.stop(t+.3)})}
+function sstep(c,o,t,n){
+var s=n%8,bar=Math.floor(n/8)%4,ch=SC[bar];
+if(s%2===0)kick(c,o,t);
+if(s===2||s===6)clap(c,o,t);
+if(s%2===1)hat(c,o,t,.8);
+if(s===0)pad(c,o,t,ch[1],E*8);
+sbass(c,o,t,ch[0]+(s===3||s===7?12:0),E*.9);
+var ar=[0,1,2,1,2,1,0,2][s],n2=ch[1][ar]+12+(s===7?12:0);
+if(!(s===4&&bar%2===1))lead(c,o,t,n2);
+}
 function step(c,o,t,n){
+if(style==="synth")return sstep(c,o,t,n);
 var s=n%8,bar=Math.floor(n/8)%4,ch=CHD[bar];
 if(s===4){kick(c,o,t);rim(c,o,t)}
 hat(c,o,t,s%2?.55:.3);
@@ -705,8 +744,10 @@ while(nextT<ctx.currentTime+.25){var sw=stepN%2?E*.1:0;step(ctx,out,nextT+sw,ste
 function sync(){var b=document.getElementById("musicbtn");if(b){b.textContent=on?"♫":"♪";b.setAttribute("aria-pressed",on)}if(typeof render==="function")render()}
 var api={
 get on(){return on},
+setStyle:function(st){style=st;BPM=st==="synth"?108:76;E=60/BPM/2;if(out&&out.dly)out.dly.delayTime.value=E*3},
 start:function(){
 try{
+api.setStyle(theme==="neon"?"synth":"reggae");
 if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();out=chain(ctx)}
 ctx.resume();on=true;nextT=ctx.currentTime+.08;stepN=0;clearInterval(timer);timer=setInterval(sched,50);ls("dh_music","1");
 }catch(e){on=false}
@@ -714,7 +755,7 @@ sync();
 },
 stop:function(){on=false;clearInterval(timer);if(ctx)ctx.suspend();sync()},
 toggle:function(){if(on){api.stop();ls("dh_music","0")}else api.start()},
-armOnTap:function(){if(armed)return;armed=true;var h=function(){document.removeEventListener("pointerdown",h);armed=false;if(theme==="beach"&&!on&&ls("dh_music")==="1")api.start()};document.addEventListener("pointerdown",h)},
+armOnTap:function(){if(armed)return;armed=true;var h=function(){document.removeEventListener("pointerdown",h);armed=false;if((theme==="beach"||theme==="neon")&&!on&&ls("dh_music")==="1")api.start()};document.addEventListener("pointerdown",h)},
 _render:function(sec){
 var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=new OC(1,22050*sec,22050),o=chain(c);
 for(var n=0,t=0;t<sec-.3;n++,t+=E)step(c,o,t+(n%2?E*.1:0),n);
@@ -757,7 +798,7 @@ var t=e.target;
 if(t.dataset.sel){ui[t.dataset.sel]=t.value;t.blur();render();drawChart()}
 });
 $("#musicbtn").addEventListener("click",function(){if(window.DHMusic)DHMusic.toggle()});
-$("#monthlbl").textContent=mname(cur(),true);
+updLeft();
 window.addEventListener("hashchange",function(){if(/k=/.test(location.hash))location.reload()});
 if(!KEY){
 $("#app").innerHTML='<div class="lock"><h1>Daily<b style="color:var(--accent)">Health</b></h1><p class="sub">This app is private. Open it from the invite link you were sent, then add it to your Home Screen.</p></div>';
